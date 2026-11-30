@@ -1,6 +1,10 @@
 package io.openappex.pdfunlocker.ui
 
+import android.app.Activity
+import android.content.ActivityNotFoundException
+import android.content.ClipData
 import android.content.Context
+import android.content.Intent
 import android.net.Uri
 import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -8,18 +12,26 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -70,6 +82,22 @@ fun UnlockRoute(
         onOpenSettings = onOpenSettings,
         onSaveUnlockedPdf = {
             viewModel.onSaveUnlockedPdfClicked()
+        },
+        onOpenUnlockedPdf = {
+            val uri = uiState.unlockedPdfUri ?: return@UnlockScreen
+            context.openUnlockedPdf(
+                uri = uri,
+                fileName = uiState.unlockedPdfName,
+                onError = viewModel::onExternalActionError
+            )
+        },
+        onShareUnlockedPdf = {
+            val uri = uiState.unlockedPdfUri ?: return@UnlockScreen
+            context.shareUnlockedPdf(
+                uri = uri,
+                fileName = uiState.unlockedPdfName,
+                onError = viewModel::onExternalActionError
+            )
         }
     )
 }
@@ -82,6 +110,8 @@ fun UnlockScreen(
     onPasswordChanged: (String) -> Unit,
     onSaveUnlockedPdf: () -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenUnlockedPdf: () -> Unit = {},
+    onShareUnlockedPdf: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     Scaffold(
@@ -104,7 +134,8 @@ fun UnlockScreen(
             modifier = Modifier
                 .padding(innerPadding)
                 .padding(horizontal = 20.dp, vertical = 16.dp)
-                .fillMaxSize(),
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             PdfSelectionSection(
@@ -124,6 +155,12 @@ fun UnlockScreen(
                 Text(text = "Save Unlocked PDF")
             }
             StatusSection(statusText = uiState.statusText)
+            if (uiState.unlockedPdfUri != null) {
+                UnlockedPdfActions(
+                    onOpenPdf = onOpenUnlockedPdf,
+                    onSharePdf = onShareUnlockedPdf
+                )
+            }
         }
     }
 }
@@ -220,6 +257,95 @@ private fun StatusSection(
     }
 }
 
+@Composable
+private fun UnlockedPdfActions(
+    onOpenPdf: () -> Unit,
+    onSharePdf: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        OutlinedButton(
+            onClick = onOpenPdf,
+            modifier = Modifier.weight(1f),
+            contentPadding = PaddingValues(vertical = 12.dp, horizontal = 12.dp)
+        ) {
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.OpenInNew,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp)
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(text = "Open PDF")
+        }
+        FilledTonalButton(
+            onClick = onSharePdf,
+            modifier = Modifier.weight(1f),
+            contentPadding = PaddingValues(vertical = 12.dp, horizontal = 12.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Filled.Share,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp)
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(text = "Share PDF")
+        }
+    }
+}
+
+private fun Context.openUnlockedPdf(
+    uri: Uri,
+    fileName: String?,
+    onError: (String) -> Unit
+) {
+    val label = fileName ?: "Unlocked PDF"
+    val openIntent = Intent(Intent.ACTION_VIEW).apply {
+        setDataAndType(uri, "application/pdf")
+        clipData = ClipData.newRawUri(label, uri)
+        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        if (this@openUnlockedPdf !is Activity) {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+    }
+    try {
+        startActivity(openIntent)
+    } catch (_: ActivityNotFoundException) {
+        onError("No app installed to open PDF files.")
+    } catch (_: SecurityException) {
+        onError("Could not access the unlocked PDF file.")
+    }
+}
+
+private fun Context.shareUnlockedPdf(
+    uri: Uri,
+    fileName: String?,
+    onError: (String) -> Unit
+) {
+    val label = fileName ?: "Unlocked PDF"
+    val shareIntent = Intent(Intent.ACTION_SEND).apply {
+        type = "application/pdf"
+        putExtra(Intent.EXTRA_STREAM, uri)
+        putExtra(Intent.EXTRA_TITLE, label)
+        clipData = ClipData.newRawUri(label, uri)
+        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    }
+    val chooserIntent = Intent.createChooser(shareIntent, "Share Unlocked PDF").apply {
+        if (this@shareUnlockedPdf !is Activity) {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+    }
+    try {
+        startActivity(chooserIntent)
+    } catch (_: ActivityNotFoundException) {
+        onError("No app available to share PDF files.")
+    } catch (_: SecurityException) {
+        onError("Could not share the unlocked PDF file.")
+    }
+}
+
 private fun Uri.displayName(context: Context): String {
     val resolver = context.contentResolver
     resolver.query(this, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
@@ -239,6 +365,25 @@ private fun UnlockScreenPreview() {
             uiState = UnlockUiState(
                 selectedPdfName = "locked-document.pdf",
                 statusText = "Selected locked-document.pdf. Enter the PDF password to continue."
+            ),
+            onSelectPdf = {},
+            onPasswordChanged = {},
+            onSaveUnlockedPdf = {},
+            onOpenSettings = {}
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun UnlockScreenUnlockedPreview() {
+    PDFUnlockerTheme {
+        UnlockScreen(
+            uiState = UnlockUiState(
+                selectedPdfName = "locked-document.pdf",
+                statusText = "PDF unlocked successfully\nOutput file path: Downloads/PdfUnlocker/locked-document_unlocked_301126_174000.pdf",
+                unlockedPdfUri = Uri.parse("content://media/external/downloads/1"),
+                unlockedPdfName = "locked-document_unlocked_301126_174000.pdf"
             ),
             onSelectPdf = {},
             onPasswordChanged = {},

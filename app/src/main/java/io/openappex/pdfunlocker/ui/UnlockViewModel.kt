@@ -26,7 +26,9 @@ class UnlockViewModel(application: Application) : AndroidViewModel(application) 
             it.copy(
                 selectedPdfUri = uri,
                 selectedPdfName = displayName,
-                statusText = "Selected $displayName. Enter the PDF password to continue."
+                statusText = "Selected $displayName. Enter the PDF password to continue.",
+                unlockedPdfUri = null,
+                unlockedPdfName = null
             )
         }
     }
@@ -46,6 +48,12 @@ class UnlockViewModel(application: Application) : AndroidViewModel(application) 
     fun onStoragePermissionDenied() {
         _uiState.update {
             it.copy(statusText = "Storage permission is required to save to Downloads on this Android version.")
+        }
+    }
+
+    fun onExternalActionError(message: String) {
+        _uiState.update {
+            it.copy(statusText = message)
         }
     }
 
@@ -72,7 +80,9 @@ class UnlockViewModel(application: Application) : AndroidViewModel(application) 
         _uiState.update {
             it.copy(
                 isProcessing = true,
-                statusText = "Processing..."
+                statusText = "Processing...",
+                unlockedPdfUri = null,
+                unlockedPdfName = null
             )
         }
 
@@ -100,7 +110,9 @@ class UnlockViewModel(application: Application) : AndroidViewModel(application) 
                     is PdfUnlockResult.Success -> it.copy(
                         isProcessing = false,
                         password = "",
-                        statusText = "PDF unlocked successfully\nOutput file path: ${result.outputPath}"
+                        statusText = "PDF unlocked successfully\nOutput file path: ${result.outputPath}",
+                        unlockedPdfUri = result.outputUri,
+                        unlockedPdfName = result.outputName
                     )
                 }
             }

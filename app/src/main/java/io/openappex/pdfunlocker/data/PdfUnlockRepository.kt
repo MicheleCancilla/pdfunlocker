@@ -9,6 +9,7 @@ import android.os.Build
 import android.os.Environment
 import android.provider.DocumentsContract
 import android.provider.MediaStore
+import androidx.core.content.FileProvider
 import io.openappex.pdfunlocker.data.settings.AppSettings
 import io.openappex.pdfunlocker.data.settings.DefaultOutputFolderLabel
 import com.tom_roush.pdfbox.android.PDFBoxResourceLoader
@@ -122,7 +123,11 @@ class PdfUnlockRepository(
                 put(MediaStore.Downloads.IS_PENDING, 0)
             }
             contentResolver.update(outputUri, completedValues, null, null)
-            PdfUnlockResult.Success("$DefaultOutputFolderLabel/$outputName")
+            PdfUnlockResult.Success(
+                outputPath = "$DefaultOutputFolderLabel/$outputName",
+                outputUri = outputUri,
+                outputName = outputName
+            )
         } catch (exception: IOException) {
             contentResolver.delete(outputUri, null, null)
             PdfUnlockResult.Error("Could not write the output PDF.")
@@ -160,7 +165,11 @@ class PdfUnlockRepository(
                 document.save(output)
             } ?: return PdfUnlockResult.Error("Could not write the output PDF.")
 
-            PdfUnlockResult.Success("$folderLabel/$outputName")
+            PdfUnlockResult.Success(
+                outputPath = "$folderLabel/$outputName",
+                outputUri = documentUri,
+                outputName = outputName
+            )
         } catch (exception: IOException) {
             contentResolver.delete(documentUri, null, null)
             PdfUnlockResult.Error("Could not write the output PDF.")
@@ -187,7 +196,16 @@ class PdfUnlockRepository(
             outputFile.outputStream().use { output: OutputStream ->
                 document.save(output)
             }
-            PdfUnlockResult.Success(outputFile.absolutePath)
+            val outputUri = FileProvider.getUriForFile(
+                context,
+                "${context.packageName}.fileprovider",
+                outputFile
+            )
+            PdfUnlockResult.Success(
+                outputPath = outputFile.absolutePath,
+                outputUri = outputUri,
+                outputName = outputName
+            )
         } catch (exception: IOException) {
             PdfUnlockResult.Error("Could not write the output PDF.")
         } catch (exception: SecurityException) {

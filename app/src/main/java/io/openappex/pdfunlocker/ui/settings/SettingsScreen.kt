@@ -281,7 +281,7 @@ private fun AppInfoSection(
     modifier: Modifier = Modifier
 ) {
     val uriHandler = LocalUriHandler.current
-    val githubUrl = "https://github.com/OpenAppex/pdfunlocker"
+    val githubUrl = "https://github.com/MicheleCancilla/pdfunlocker"
 
     Card(
         modifier = modifier.fillMaxWidth(),
@@ -325,7 +325,7 @@ private fun AppInfoSection(
                     )
                 },
                 title = "Organization",
-                value = "OpenAppex"
+                value = "MicheleCancilla (fork of OpenAppex)"
             )
             InfoRow(
                 icon = {

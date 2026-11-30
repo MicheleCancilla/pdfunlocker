@@ -1,8 +1,8 @@
 # 🚀 PDF Unlocker
 
-[![F-Droid](https://img.shields.io/f-droid/v/io.openappex.pdfunlocker)](https://f-droid.org/packages/io.openappex.pdfunlocker/)
-[![GitHub Release](https://img.shields.io/github/v/release/OpenAppex/pdfunlocker)](https://github.com/OpenAppex/pdfunlocker/releases/latest)
-[![License](https://img.shields.io/github/license/OpenAppex/pdfunlocker)](LICENSE)
+[![Build Android APK](https://github.com/MicheleCancilla/pdfunlocker/actions/workflows/build-apk.yml/badge.svg)](https://github.com/MicheleCancilla/pdfunlocker/actions/workflows/build-apk.yml)
+[![GitHub Release](https://img.shields.io/github/v/release/MicheleCancilla/pdfunlocker)](https://github.com/MicheleCancilla/pdfunlocker/releases/latest)
+[![License](https://img.shields.io/github/license/MicheleCancilla/pdfunlocker)](LICENSE)
 
 A simple, fast, and privacy-focused Android app for removing passwords from PDF files when you know the correct password.
 
@@ -16,6 +16,7 @@ No internet connection, no ads, no tracking, and no data leaves your phone.
 
 * Remove password protection from PDFs using the password you provide
 * Save an unlocked copy while preserving the original PDF
+* Quickly open or share the newly unlocked PDF (e.g., to Google Drive, Mega, WhatsApp)
 * Material 3 user interface
 * Fully offline processing
 * No account required
@@ -75,19 +76,13 @@ PDF Unlocker works entirely on your device.
 ## 📥 Download
 
 <p align="center">
-  <a href="https://f-droid.org/packages/io.openappex.pdfunlocker/">
-    <img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png"
-         alt="Get it on F-Droid"
-         height="80">
-  </a>
-</p>
-
-<p align="center">
-  <a href="https://github.com/OpenAppex/pdfunlocker/releases/latest">
-    <img src="https://img.shields.io/github/v/release/OpenAppex/pdfunlocker?style=for-the-badge&logo=github&label=GitHub%20Release"
+  <a href="https://github.com/MicheleCancilla/pdfunlocker/releases/latest">
+    <img src="https://img.shields.io/github/v/release/MicheleCancilla/pdfunlocker?style=for-the-badge&logo=github&label=GitHub%20Release"
          alt="GitHub Release">
   </a>
 </p>
+
+You can also download the latest automatically built APK from the [GitHub Actions](https://github.com/MicheleCancilla/pdfunlocker/actions/workflows/build-apk.yml) artifacts.
 
 ## 💡 Why I built this
 

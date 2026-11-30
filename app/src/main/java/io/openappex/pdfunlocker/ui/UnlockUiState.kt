@@ -7,7 +7,9 @@ data class UnlockUiState(
     val selectedPdfName: String? = null,
     val password: String = "",
     val statusText: String = "Select an encrypted PDF to begin.",
-    val isProcessing: Boolean = false
+    val isProcessing: Boolean = false,
+    val unlockedPdfUri: Uri? = null,
+    val unlockedPdfName: String? = null
 ) {
     val canRequestSave: Boolean
         get() = !isProcessing

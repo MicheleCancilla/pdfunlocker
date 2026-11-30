@@ -12,7 +12,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "io.openappex.pdfunlocker"
+        applicationId = "io.github.michelecancilla.pdfunlocker"
         minSdk = 29
         targetSdk = 36
         versionCode = 1
@@ -26,17 +26,50 @@ android {
         includeInBundle = false
     }
 
+    val releaseKeystoreFile = providers.environmentVariable("KEYSTORE_FILE")
+        .orNull
+        ?.takeIf { it.isNotBlank() }
+        ?.let(::file)
+        ?.takeIf { it.isFile }
+    val releaseKeystorePassword = providers.environmentVariable("KEYSTORE_PASSWORD")
+        .orNull
+        ?.takeIf { it.isNotBlank() }
+    val releaseKeyAlias = providers.environmentVariable("KEY_ALIAS")
+        .orNull
+        ?.takeIf { it.isNotBlank() }
+    val releaseKeyPassword = providers.environmentVariable("KEY_PASSWORD")
+        .orNull
+        ?.takeIf { it.isNotBlank() }
+    val hasReleaseKeystore = releaseKeystoreFile != null &&
+        releaseKeystorePassword != null &&
+        releaseKeyAlias != null &&
+        releaseKeyPassword != null
+
+    signingConfigs {
+        if (hasReleaseKeystore) {
+            create("release") {
+                storeFile = releaseKeystoreFile
+                storePassword = releaseKeystorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
+        }
+    }
+
     buildTypes {
         release {
-//            optimization {
-//                enable = true
-//            }
             isMinifyEnabled = true
             isShrinkResources = true
+            signingConfig = if (hasReleaseKeystore) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
 
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro")
+                "proguard-rules.pro"
+            )
         }
     }
     compileOptions {
